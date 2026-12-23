@@ -1,24 +1,40 @@
 import "@mantine/core/styles.css";
 
-import type { Metadata } from "next";
+import { NavigationBar } from "@/components/NavigationBar";
+import { theme } from "@/theme";
 import {
   ColorSchemeScript,
   MantineProvider,
   mantineHtmlProps,
 } from "@mantine/core";
+import type { Metadata } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+});
 
 export const metadata: Metadata = {
-  title: "Hello world",
+  title: "Yoti Hotel",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" {...mantineHtmlProps}>
+    <html
+      lang="en"
+      {...mantineHtmlProps}
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
+    >
       <head>
-        <ColorSchemeScript />
+        <ColorSchemeScript defaultColorScheme="dark" />
       </head>
       <body>
-        <MantineProvider>{children}</MantineProvider>
+        <MantineProvider theme={theme} defaultColorScheme="dark">
+          <NavigationBar />
+          {children}
+        </MantineProvider>
       </body>
     </html>
   );
