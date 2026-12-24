@@ -40,6 +40,7 @@ export async function getBooking(code: string) {
       sql<string>`bookings.check_out::text`.as("checkOut"),
       "bookings.guests",
       "bookings.full_name as fullName",
+      sql<string[]>`bookings.dinner_dates::text[]`.as("dinnerDates"),
     ])
     .where("bookings.code", "=", code.trim().toUpperCase())
     .executeTakeFirst();
@@ -80,4 +81,13 @@ export async function deleteBooking(code: string) {
     .where("code", "=", code.trim().toUpperCase())
     .executeTakeFirst();
   return result.numDeletedRows > 0;
+}
+
+// Replaces the evenings the guest will have dinner at the hotel.
+export async function updateDinnerDates(code: string, dinnerDates: string[]) {
+  await db
+    .updateTable("bookings")
+    .set({ dinner_dates: sql<Date[]>`${dinnerDates}::date[]` })
+    .where("code", "=", code.trim().toUpperCase())
+    .execute();
 }

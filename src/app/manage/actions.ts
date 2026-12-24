@@ -1,6 +1,12 @@
 "use server";
 
-import { deleteBooking, insertReview, isAlreadyReviewed } from "@/db/bookings";
+import {
+  deleteBooking,
+  getBooking,
+  insertReview,
+  isAlreadyReviewed,
+  updateDinnerDates,
+} from "@/db/bookings";
 
 type AddReviewResult = { error: string | null };
 
@@ -40,5 +46,29 @@ export async function cancelBooking(
   } catch (error) {
     console.error("Couldn't cancel booking", error);
     return { error: "We couldn't cancel your booking. Please try again." };
+  }
+}
+
+// Saves which evenings of the stay the guest will have dinner, or returns a message to show them.
+export async function saveDinners(
+  code: string,
+  dinnerDates: string[],
+): Promise<{ error: string | null }> {
+  const booking = await getBooking(code);
+  if (!booking) return { error: "No booking found with that code." };
+
+  // Dinner is only on the nights of the stay: from check-in up to the night before check-out.
+  const duringStay = dinnerDates.every(
+    (date) => date >= booking.checkIn && date < booking.checkOut,
+  );
+  if (!duringStay)
+    return { error: "Dinner can only be on the nights of your stay." };
+
+  try {
+    await updateDinnerDates(code, dinnerDates);
+    return { error: null };
+  } catch (error) {
+    console.error("Couldn't save dinners", error);
+    return { error: "We couldn't save your dinners. Please try again." };
   }
 }

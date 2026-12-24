@@ -2,7 +2,9 @@
 
 import {
   Button,
+  Checkbox,
   Container,
+  Divider,
   Group,
   Paper,
   Rating,
@@ -12,6 +14,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import dayjs from "dayjs";
 import { useManageBooking } from "./useManageBooking";
 
 export default function ManagePage() {
@@ -21,6 +24,12 @@ export default function ManagePage() {
     booking,
     error,
     findBooking,
+    nights,
+    dinnerDates,
+    chooseDinners,
+    dinnerError,
+    dinnersSaved,
+    saveDinnerDates,
     rating,
     setRating,
     comment,
@@ -60,6 +69,37 @@ export default function ManagePage() {
               <Text>Guests: {booking.guests}</Text>
               <Text>Name: {booking.fullName}</Text>
 
+              <Divider my="sm" />
+
+              <Checkbox.Group
+                label="Dinner at the hotel"
+                description="Tick the evenings you'll have dinner with us."
+                value={dinnerDates}
+                onChange={chooseDinners}
+                error={dinnerError}
+              >
+                <Stack gap="xs" mt="xs">
+                  {nights.map((night) => (
+                    <Checkbox
+                      key={night}
+                      value={night}
+                      label={dayjs(night).format("ddd D MMM")}
+                    />
+                  ))}
+                </Stack>
+              </Checkbox.Group>
+              <Group>
+                <Button variant="light" onClick={saveDinnerDates}>
+                  Save dinners
+                </Button>
+                {dinnersSaved && <Text c="teal.5">Dinners saved.</Text>}
+              </Group>
+
+              <Divider my="sm" />
+
+              <Title order={2} fz="lg">
+                Leave a review
+              </Title>
               {reviewed && <Text c="teal.5">Thanks for your review!</Text>}
 
               {!reviewed && (
