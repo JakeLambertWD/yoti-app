@@ -108,3 +108,33 @@ export async function getDinnerCounts() {
     ])
     .executeTakeFirstOrThrow();
 }
+
+export type ReviewSort = "latest" | "best" | "worst";
+
+// Up to 10 reviews, newest/highest/lowest rated first, optionally only from the last few days.
+export async function getReviews(sort: ReviewSort, days: number | null) {
+  let query = db
+    .selectFrom("reviews")
+    .innerJoin("bookings", "bookings.id", "reviews.booking_id")
+    .innerJoin("rooms", "rooms.id", "bookings.room_id")
+    .select([
+      "reviews.id",
+      "reviews.rating",
+      "reviews.comment",
+      sql<string>`reviews.created_at::date::text`.as("date"),
+      "bookings.full_name as fullName",
+      "rooms.name as roomName",
+    ]);
+
+  if (days) {
+    query = query.where(
+      "reviews.created_at",
+      ">=",
+      sql<Date>`now() - make_interval(days => ${days})`,
+    );
+  }
+  if (sort === "best") query = query.orderBy("reviews.rating", "desc");
+  if (sort === "worst") query = query.orderBy("reviews.rating", "asc");
+
+  return query.orderBy("reviews.created_at", "desc").limit(10).execute();
+}
