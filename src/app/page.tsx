@@ -1,9 +1,6 @@
-import { Text } from "@mantine/core";
+import { redirect } from "next/navigation";
 
+// There's no landing page yet, so send visitors straight to booking.
 export default function Home() {
-  return (
-    <Text component="h1" size="xl" fw={700}>
-      Hello world
-    </Text>
-  );
+  redirect("/book");
 }
