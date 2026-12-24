@@ -15,7 +15,7 @@ export function BookingForm({ rooms }: { rooms: Room[] }) {
 
   return (
     <BookingFormContext value={bookingForm}>
-      {bookingForm.confirmed ? (
+      {bookingForm.confirmationCode ? (
         <BookingConfirmation />
       ) : (
         <Grid gap="lg" align="flex-start">

@@ -1,8 +1,8 @@
-import { Button, Paper, Stack, TextInput, Title } from "@mantine/core";
+import { Button, Paper, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useBookingFormContext } from "../BookingForm.context";
 
 export function DetailsSection() {
-  const { form, confirm } = useBookingFormContext();
+  const { form, saving, saveError, confirm } = useBookingFormContext();
   console.log(form.values);
 
   return (
@@ -24,7 +24,12 @@ export function DetailsSection() {
           autoComplete="email"
           {...form.getInputProps("email")}
         />
-        <Button fullWidth size="md" mt="xs" onClick={confirm}>
+        {saveError && (
+          <Text fz="sm" c="red.5">
+            {saveError}
+          </Text>
+        )}
+        <Button fullWidth size="md" mt="xs" loading={saving} onClick={confirm}>
           Confirm booking
         </Button>
       </Stack>

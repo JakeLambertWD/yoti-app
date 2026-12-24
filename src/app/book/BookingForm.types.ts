@@ -14,3 +14,15 @@ export type BookingFormValues = {
   fullName: string;
   email: string;
 };
+
+// The booking details sent to the server when the guest confirms.
+export type NewBooking = {
+  checkIn: string;
+  checkOut: string;
+  roomId: number;
+  guests: number;
+  fullName: string;
+  email: string;
+};
+
+export type CreateBookingResult = { code: string } | { error: string };

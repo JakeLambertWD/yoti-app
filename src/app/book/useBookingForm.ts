@@ -1,11 +1,15 @@
 import { isEmail, isNotEmpty, useForm } from "@mantine/form";
 import { useState } from "react";
+import { createBooking } from "./actions";
 import { INITIAL_BOOKING_VALUES } from "./BookingForm.constants";
 import type { BookingFormValues, Room } from "./BookingForm.types";
 
-// State and logic for the booking form: the form itself, the chosen room, and confirming.
+// State and logic for the booking form: the form itself, the chosen room, and saving the booking.
 export function useBookingForm(rooms: Room[]) {
-  const [confirmed, setConfirmed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  // set once the booking is saved
+  const [confirmationCode, setConfirmationCode] = useState<string | null>(null);
   const form = useForm<BookingFormValues>({
     mode: "controlled",
     initialValues: INITIAL_BOOKING_VALUES,
@@ -25,12 +29,42 @@ export function useBookingForm(rooms: Room[]) {
     form.setFieldValue("guests", Math.min(guests, next.capacity));
   }
 
-  function confirm() {
+  async function confirm() {
     if (form.validate().hasErrors) return;
-    setConfirmed(true);
+    const { stayDates, roomId, fullName, email } = form.values;
+    const [checkIn, checkOut] = stayDates;
+    if (!checkIn || !checkOut || !roomId) return;
+
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const result = await createBooking({
+        checkIn,
+        checkOut,
+        roomId,
+        guests,
+        fullName,
+        email,
+      });
+      if ("error" in result) setSaveError(result.error);
+      else setConfirmationCode(result.code);
+    } catch {
+      setSaveError("We couldn't save your booking. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
-  return { rooms, form, room, confirmed, chooseRoom, confirm };
+  return {
+    rooms,
+    form,
+    room,
+    saving,
+    saveError,
+    confirmationCode,
+    chooseRoom,
+    confirm,
+  };
 }
 
 export type BookingFormState = ReturnType<typeof useBookingForm>;

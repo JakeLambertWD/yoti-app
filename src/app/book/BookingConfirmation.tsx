@@ -1,6 +1,9 @@
-import { Badge, Paper, Stack, Text, Title } from "@mantine/core";
+import { Paper, Stack, Text, Title } from "@mantine/core";
+import { useBookingFormContext } from "./BookingForm.context";
 
 export function BookingConfirmation() {
+  const { confirmationCode } = useBookingFormContext();
+
   return (
     <Stack gap="lg" maw={560}>
       <Title order={1}>Booking confirmed</Title>
@@ -8,12 +11,12 @@ export function BookingConfirmation() {
         <Text fz="sm" c="dimmed">
           Your booking confirmation code
         </Text>
-        <Badge mt="xs" size="lg" variant="light" color="gray">
-          Not saved yet
-        </Badge>
+        <Text ff="monospace" fz={32} fw={700} lts={4} mt="xs">
+          {confirmationCode}
+        </Text>
         <Text fz="sm" c="dimmed" mt="xs">
-          Bookings aren&apos;t saved to the database yet, so there&apos;s no
-          code to show.
+          Keep this code. You&apos;ll need it to manage your booking or leave a
+          review.
         </Text>
       </Paper>
     </Stack>
