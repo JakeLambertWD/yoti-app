@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 const links = [
   { href: "/book", label: "Book a stay" },
   { href: "/manage", label: "Manage booking" },
-  { href: "/review", label: "Leave a review" },
 ];
 
 export function NavigationBar() {

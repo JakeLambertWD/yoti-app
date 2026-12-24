@@ -23,6 +23,14 @@ export interface Bookings {
   room_id: number;
 }
 
+export interface Reviews {
+  booking_id: number;
+  comment: string;
+  created_at: Generated<Timestamp>;
+  id: Generated<number>;
+  rating: number;
+}
+
 export interface Rooms {
   capacity: number;
   id: Generated<number>;
@@ -31,5 +39,6 @@ export interface Rooms {
 
 export interface DB {
   bookings: Bookings;
+  reviews: Reviews;
   rooms: Rooms;
 }

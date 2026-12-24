@@ -44,3 +44,31 @@ export async function getBooking(code: string) {
     .where("bookings.code", "=", code.trim().toUpperCase())
     .executeTakeFirst();
 }
+
+// Saves a review for the booking with this code. Returns false if there's no such booking.
+export async function insertReview(
+  code: string,
+  rating: number,
+  comment: string,
+) {
+  const booking = await db
+    .selectFrom("bookings")
+    .select("id")
+    .where("code", "=", code.trim().toUpperCase())
+    .executeTakeFirst();
+  if (!booking) return false;
+
+  await db
+    .insertInto("reviews")
+    .values({ booking_id: booking.id, rating, comment: comment.trim() })
+    .execute();
+  return true;
+}
+
+// True when the booking already has a review, so this one was refused.
+export function isAlreadyReviewed(error: unknown) {
+  return (
+    error instanceof DatabaseError &&
+    error.constraint === "reviews_booking_id_key"
+  );
+}

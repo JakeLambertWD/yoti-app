@@ -5,15 +5,30 @@ import {
   Container,
   Group,
   Paper,
+  Rating,
   Stack,
   Text,
+  Textarea,
   TextInput,
   Title,
 } from "@mantine/core";
 import { useManageBooking } from "./useManageBooking";
 
 export default function ManagePage() {
-  const { code, setCode, booking, error, findBooking } = useManageBooking();
+  const {
+    code,
+    setCode,
+    booking,
+    error,
+    findBooking,
+    rating,
+    setRating,
+    comment,
+    setComment,
+    reviewError,
+    reviewed,
+    saveReview,
+  } = useManageBooking();
 
   return (
     <Container size="xs" py="md">
@@ -42,6 +57,24 @@ export default function ManagePage() {
               <Text>Check-out: {booking.checkOut}</Text>
               <Text>Guests: {booking.guests}</Text>
               <Text>Name: {booking.fullName}</Text>
+
+              {reviewed && <Text c="teal.5">Thanks for your review!</Text>}
+
+              {!reviewed && (
+                <Stack gap="sm" mt="sm">
+                  <Rating value={rating} onChange={setRating} size="lg" />
+                  <Textarea
+                    label="Comment"
+                    placeholder="How was your stay?"
+                    value={comment}
+                    onChange={(event) => setComment(event.currentTarget.value)}
+                    error={reviewError}
+                    autosize
+                    minRows={3}
+                  />
+                  <Button onClick={saveReview}>Submit review</Button>
+                </Stack>
+              )}
             </Stack>
           </Paper>
         )}
