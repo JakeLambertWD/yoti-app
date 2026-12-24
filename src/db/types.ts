@@ -9,6 +9,20 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface Bookings {
+  check_in: Timestamp;
+  check_out: Timestamp;
+  code: string;
+  created_at: Generated<Timestamp>;
+  email: string;
+  full_name: string;
+  guests: number;
+  id: Generated<number>;
+  room_id: number;
+}
+
 export interface Rooms {
   capacity: number;
   id: Generated<number>;
@@ -16,5 +30,6 @@ export interface Rooms {
 }
 
 export interface DB {
+  bookings: Bookings;
   rooms: Rooms;
 }
