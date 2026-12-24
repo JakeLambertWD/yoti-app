@@ -91,3 +91,20 @@ export async function updateDinnerDates(code: string, dinnerDates: string[]) {
     .where("code", "=", code.trim().toUpperCase())
     .execute();
 }
+
+// How many dinners to prepare today and tomorrow: one per guest on each booking having dinner that evening.
+export async function getDinnerCounts() {
+  return db
+    .selectFrom("bookings")
+    .select([
+      sql<string>`current_date::text`.as("today"),
+      sql<string>`(current_date + 1)::text`.as("tomorrow"),
+      sql<number>`coalesce(sum(guests) filter (where current_date = any(dinner_dates)), 0)::int`.as(
+        "todayCount",
+      ),
+      sql<number>`coalesce(sum(guests) filter (where current_date + 1 = any(dinner_dates)), 0)::int`.as(
+        "tomorrowCount",
+      ),
+    ])
+    .executeTakeFirstOrThrow();
+}
