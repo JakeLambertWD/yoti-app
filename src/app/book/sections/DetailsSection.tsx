@@ -3,7 +3,6 @@ import { useBookingFormContext } from "../BookingForm.context";
 
 export function DetailsSection() {
   const { form, saving, saveError, confirm } = useBookingFormContext();
-  console.log(form.values);
 
   return (
     <Paper component="section" withBorder p="lg" radius="lg">

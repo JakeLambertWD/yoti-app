@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { DatabaseError } from "pg";
 import type { NewBooking } from "@/app/book/BookingForm.types";
 import { db } from ".";
@@ -24,4 +25,22 @@ export function isDoubleBooking(error: unknown) {
     error instanceof DatabaseError &&
     error.constraint === "bookings_no_double_booking"
   );
+}
+
+// The booking with this confirmation code and its room's name, or undefined if there isn't one.
+export async function getBooking(code: string) {
+  return db
+    .selectFrom("bookings")
+    .innerJoin("rooms", "rooms.id", "bookings.room_id")
+    .select([
+      "bookings.code",
+      "rooms.name as roomName",
+      // as text, so the dates stay YYYY-MM-DD instead of turning into times
+      sql<string>`bookings.check_in::text`.as("checkIn"),
+      sql<string>`bookings.check_out::text`.as("checkOut"),
+      "bookings.guests",
+      "bookings.full_name as fullName",
+    ])
+    .where("bookings.code", "=", code.trim().toUpperCase())
+    .executeTakeFirst();
 }
