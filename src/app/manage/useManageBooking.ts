@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { addReview } from "./actions";
+import { addReview, cancelBooking } from "./actions";
 
 type Booking = {
   code: string;
@@ -10,11 +10,12 @@ type Booking = {
   fullName: string;
 };
 
-// State and logic for the manage page: finding a booking by its code, and reviewing it.
+// State and logic for the manage page: finding a booking by its code, reviewing it and cancelling it.
 export function useManageBooking() {
   const [code, setCode] = useState("");
   const [booking, setBooking] = useState<Booking | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [cancelled, setCancelled] = useState(false);
 
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -24,6 +25,7 @@ export function useManageBooking() {
   async function findBooking() {
     setBooking(null);
     setError(null);
+    setCancelled(false);
     setReviewed(false);
     const response = await fetch(
       `/api/bookings/${encodeURIComponent(code.trim())}`,
@@ -40,6 +42,19 @@ export function useManageBooking() {
     if (!result.error) setReviewed(true);
   }
 
+  async function cancel() {
+    if (!booking) return;
+    if (!window.confirm("Are you sure you want to cancel this booking?"))
+      return;
+    const result = await cancelBooking(booking.code);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setBooking(null);
+    setCancelled(true);
+  }
+
   return {
     code,
     setCode,
@@ -53,5 +68,7 @@ export function useManageBooking() {
     reviewError,
     reviewed,
     saveReview,
+    cancelled,
+    cancel,
   };
 }

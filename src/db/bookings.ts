@@ -72,3 +72,12 @@ export function isAlreadyReviewed(error: unknown) {
     error.constraint === "reviews_booking_id_key"
   );
 }
+
+// Deletes the booking with this code (and its review). Returns false if there's no such booking.
+export async function deleteBooking(code: string) {
+  const result = await db
+    .deleteFrom("bookings")
+    .where("code", "=", code.trim().toUpperCase())
+    .executeTakeFirst();
+  return result.numDeletedRows > 0;
+}

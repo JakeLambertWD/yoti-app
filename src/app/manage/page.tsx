@@ -28,6 +28,8 @@ export default function ManagePage() {
     reviewError,
     reviewed,
     saveReview,
+    cancelled,
+    cancel,
   } = useManageBooking();
 
   return (
@@ -75,9 +77,15 @@ export default function ManagePage() {
                   <Button onClick={saveReview}>Submit review</Button>
                 </Stack>
               )}
+
+              <Button color="red" variant="light" mt="sm" onClick={cancel}>
+                Cancel booking
+              </Button>
             </Stack>
           </Paper>
         )}
+
+        {cancelled && <Text c="teal.5">Your booking has been cancelled.</Text>}
       </Stack>
     </Container>
   );
